@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Malla</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <script src="https://kit.fontawesome.com/82bef47541.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <h1 id="title">MiMalla</h1>
+  <h2 id="contadorRamos" style="margin-top: -15px; font-size: 18px; color: #444;">0 / 0 ramos aprobados</h2>
+
+  <div class="controls" id="controls">
+    <label for="numSemestres">¿Cuántos semestres tiene la carrera?</label>
+    <input type="number" id="numSemestres" min="1" placeholder="Ej: 10" />
+    <button id="btnCrearSemestres">Crear Semestres</button>
+  </div>
+
+  <div id="container" style="display:none;">
+    <div id="malla"></div>
+
+    <div class="categorias" id="panelCategorias">
+      <h3>Categorías</h3>
+      <label for="categoriaNombre">Nombre:</label>
+      <input type="text" id="categoriaNombre" placeholder="Ej: Formación Básica">
+      <label for="categoriaColor">Color:</label>
+      <input type="color" id="categoriaColor" value="#6c5ce7">
+      <button id="btnAgregarCategoria">Agregar Categoría</button>
+      <div id="categorias"></div>
+    </div>
+
+    <div class="file-actions">
+      <button id="btnExportar">Exportar</button>
+      <button id="btnImportar">Importar</button>
+      <button id="btnNuevaMalla">Crear Malla Nueva</button>
+      <button id="btnToggleSellado">Sellar Malla</button>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <button id="btnCerrarModal">×</button>
+      <h3 id="modalTitulo">Agregar Ramo</h3>
+      <label for="ramoNombre">Nombre del ramo:</label>
+      <input type="text" id="ramoNombre">
+      <label>¿Tiene requisito?</label>
+      <select id="tieneRequisito">
+        <option value="no">No</option>
+        <option value="si">Sí</option>
+      </select>
+      <div id="requisitosContainer" style="display:none;">
+        <label>Selecciona requisito(s):</label>
+        <div id="listaRequisitos"></div>
+      </div>
+      <label for="ramoCategoria">Categoría:</label>
+      <select id="ramoCategoria"></select>
+      <button id="btnGuardarRamo">Listo</button>
+    </div>
+  </div>
+
+  <button id="btnIrANotas" class="float-btn notas-btn">
+    <i class="fa-solid fa-note-sticky"></i>
+  </button>
+
+  <button id="btnEstilos" class="float-btn">
+    <i class="fa-solid fa-palette"></i>
+  </button>
+
+  <div id="panelEstilos" class="panel-estilos" style="display: none;">
+    <button id="btnExportarEstilo" class="btn-estilo">Exportar Estilo</button>
+    <button id="btnImportarEstilo" class="btn-estilo">Importar Estilo</button>
+
+    <h3>Personalizar MiMalla</h3>
+
+    <label id="labelFondoTipo">Tipo de fondo:</label>
+    <select id="fondoTipo">
+      <option value="color">Color</option>
+      <option value="imagen">Imagen</option>
+    </select>
+
+    <label id="labelFondoColor">Fondo de la página:</label>
+    <input type="color" id="estiloFondoPagina" />
+
+    <label id="labelFondoImagen" style="display: none;">Selecciona una imagen:</label>
+    <input type="file" id="estiloFondoImagen" accept="image/*" style="display: none;" />
+
+    <label>Fondo de los semestres:</label>
+    <input type="color" id="estiloFondoSemestres" />
+
+    <label>Color de borde de semestres:</label>
+    <input type="color" id="estiloBordeColor" />
+
+    <label>Color de texto general:</label>
+    <input type="color" id="estiloTexto" />
+
+    <label for="fondoCalendario">Fondo Calendario</label>
+    <input type="color" id="fondoCalendario">
+
+    <label for="colorRecordatorio">Color Recordatorio</label>
+    <input type="color" id="colorRecordatorio">
+
+    <label>Color de botones:</label>
+    <input type="color" id="estiloBotones" />
+
+    <label for="colorCategoria">Color Categoría</label>
+    <input type="color" id="colorCategoria">
+
+    <button id="btnAplicarEstilo" class="btn-estilo">Aplicar Estilo</button>
+  </div>
+
+  <div id="modalNotas" class="modal" style="display: none;">
+    <div class="modal-content">
+      <button id="btnCerrarNotas" class="close-btn">×</button>
+      <h3>Calculadora de Ponderación</h3>
+      <div id="contenedorNotas"></div>
+      <button id="btnAgregarNota">Agregar Nota</button>
+      <label for="notaMinima">Nota mínima para aprobar:</label>
+      <input type="number" id="notaMinima" value="40.0" step="0.1" min="1" max="7">
+      <h4 id="resultadoPonderacion"></h4>
+    </div>
+  </div>
+
+  <div id="notasContainer" style="display: none;">
+    <div id="notasFloatingActions">
+      <button id="volverMalla" class="no-afectar-color" title="Volver a la malla">
+        <i class="fa-solid fa-table"></i>
+      </button>
+      <button id="agregarNota" class="no-afectar-color" title="Agregar nota">
+        <i class="fa-solid fa-square-plus"></i>
+      </button>
+    </div>
+    <h2>Mis Notas</h2>
+    <div id="listaNotas"></div>
+  </div>
+
+  <div id="modalNuevaNota" class="modal" style="display: none;">
+    <div class="modal-content">
+      <button id="btnCerrarModalNuevaNota" class="close-btn">×</button>
+      <h3>Nueva Nota</h3>
+
+      <label>Título:</label>
+      <input type="text" id="notaTitulo" placeholder="Título de la nota">
+
+      <label>Color:</label>
+      <input type="color" id="notaColor" value="#f1c40f">
+
+      <button id="btnGuardarNuevaNota">Guardar Nota</button>
+    </div>
+  </div>
+
+  <div id="vistaNota" class="modal" style="display:none;">
+    <div class="modal-content hoja-nota">
+      <button id="cerrarVistaNota" class="btnCerrarModal">×</button>
+      <input type="text" id="vistaNotaTitulo" placeholder="Título de la nota" />
+      <textarea id="vistaNotaContenido" placeholder="Escribe tu nota aquí..."></textarea>
+      <button id="guardarVistaNota">Guardar cambios</button>
+    </div>
+  </div>
+
+  <button id="btnIrACalendario" class="float-btn calendario-btn">
+    <i class="fa-solid fa-calendar-days"></i>
+  </button>
+
+  <div id="calendarioContainer" style="display: none;">
+    <div class="calendario-header">
+      <h2 id="mesAnio"></h2>
+      <div>
+        <button id="mesAnterior"><i class="fa-solid fa-left-long no-afectar-color"></i></button>
+        <button id="mesSiguiente"><i class="fa-solid fa-right-long no-afectar-color"></i></button>
+      </div>
+    </div>
+    <div class="dias-semana">
+      <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+    </div>
+    <div id="diasCalendario" class="dias-calendario"></div>
+  </div>
+
+  <div id="modalRecordatorio" class="modal" style="display: none;">
+    <div class="modal-content">
+      <button id="cerrarModalRecordatorio" class="close-btn">×</button>
+      <h3>Agregar Recordatorio</h3>
+      <div id="inputsRecordatorio">
+        <input type="text" placeholder="Título del recordatorio" class="input-recordatorio">
+      </div>
+      <button id="agregarInputRecordatorio">+ Agregar otro</button>
+      <button id="guardarRecordatorio">Guardar</button>
+    </div>
+  </div>
+
+  <button id="volverMallaDesdeCalendario" class="float-btn volver-malla-btn no-afectar-color" style="display: none;">
+    <i class="fa-solid fa-table"></i>
+  </button>
+
+  <div id="custom-alert" style="display: none;">
+    <div id="custom-alert-box">
+      <p id="custom-alert-message"></p>
+      <button id="custom-alert-ok">OK</button>
+    </div>
+  </div>
+
+  <div id="custom-confirm" class="hidden">
+    <div id="custom-confirm-box">
+      <p id="custom-confirm-message"></p>
+      <div id="custom-confirm-buttons">
+        <button id="confirm-yes">Aceptar</button>
+        <button id="confirm-no">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/dragg.js"></script>
+
+</body>
+</html>
